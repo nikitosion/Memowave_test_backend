@@ -1,7 +1,15 @@
 package com.memowave.backend.controller
 
 import com.memowave.backend.entity.CategoryEntity
+import com.memowave.backend.entity.WordEntity
 import com.memowave.backend.service.CategoryService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.responses.ApiResponses
+import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.CrossOrigin
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -17,33 +25,84 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/categories")
 @CrossOrigin("*")
+@Tag(name = "Category", description = "API для управления категориями")
 class CategoryController(private val categoryService: CategoryService) {
 
     @GetMapping
+    @Operation(summary = "Получить все категории", description = "Возвращает список всех категорий из базы данных")
+    @ApiResponse(responseCode = "200", description = "Успешно получены все слова")
     fun getAllWords(): List<CategoryEntity> = categoryService.getAllCategories()
-    
+
     @GetMapping("/{id}")
-    fun getWordById(@PathVariable id: UUID): ResponseEntity<CategoryEntity> {
+    @Operation(
+        summary = "Получить категорию по ID",
+        description = "Возвращает одну категорию по её уникальному идентификатору"
+    )
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Категория найдена"),
+            ApiResponse(responseCode = "404", description = "Категория не найдена")
+        ]
+    )
+    fun getWordById(
+        @Parameter(description = "UUID категории", required = true)
+        @PathVariable id: UUID
+    ): ResponseEntity<CategoryEntity> {
         val category = categoryService.getCategoryById(id)
         return if (category != null) ResponseEntity.ok(category)
-               else ResponseEntity.notFound().build()
+        else ResponseEntity.notFound().build()
     }
-    
+
     @PostMapping
-    fun createWord(@RequestBody category: CategoryEntity): ResponseEntity<CategoryEntity> {
+    @Operation(summary = "Создать новую категорию", description = "Добавляет новую категорию в базу данных")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Категория успешно создана"),
+            ApiResponse(responseCode = "400", description = "Некорректные данные")
+        ]
+    )
+    fun createWord(
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Данные новой категории",
+            required = true,
+            content = [Content(schema = Schema(implementation = CategoryEntity::class))]
+        )
+        @RequestBody category: CategoryEntity
+    ): ResponseEntity<CategoryEntity> {
         val savedCategory = categoryService.addCategory(category)
         return ResponseEntity.ok(savedCategory)
     }
-    
+
     @PutMapping("/{id}")
-    fun updateWord(@PathVariable id: UUID, @RequestBody updatedCategory: CategoryEntity): ResponseEntity<CategoryEntity> {
+    @Operation(summary = "Обновить категорию", description = "Обновляет существующую категорию по её ID")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Категория успешно обновлена"),
+            ApiResponse(responseCode = "404", description = "Категория не найдена")
+        ]
+    )
+    fun updateWord(
+        @Parameter(description = "UUID категории", required = true)
+        @PathVariable id: UUID,
+        @RequestBody updatedCategory: CategoryEntity
+    ): ResponseEntity<CategoryEntity> {
         val category = categoryService.updateCategory(id, updatedCategory)
-        return if (category != null) ResponseEntity.ok(category) 
-               else ResponseEntity.notFound().build()
+        return if (category != null) ResponseEntity.ok(category)
+        else ResponseEntity.notFound().build()
     }
-    
+
     @DeleteMapping("/{id}")
-    fun deleteWord(@PathVariable id: UUID): ResponseEntity<Void> {
+    @Operation(summary = "Удалить категорию", description = "Удаляет категорию по её ID")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "204", description = "Категория успешно удалена"),
+            ApiResponse(responseCode = "404", description = "Категория не найдена")
+        ]
+    )
+    fun deleteWord(
+        @Parameter(description = "UUID категории", required = true)
+        @PathVariable id: UUID
+    ): ResponseEntity<Void> {
         categoryService.deleteCategory(id)
         return ResponseEntity.noContent().build()
     }

@@ -8,7 +8,7 @@ plugins {
 
 group = "com.memowave.app"
 version = "0.0.1-SNAPSHOT"
-description = "Demo project for Spring Boot"
+description = "Memowave Backend Application"
 
 java {
 	toolchain {
@@ -27,6 +27,7 @@ repositories {
 }
 
 dependencies {
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.14")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-web")
 	implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
