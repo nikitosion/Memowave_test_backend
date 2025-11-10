@@ -1,7 +1,6 @@
 package com.memowave.backend.controller
 
 import com.memowave.backend.entity.CategoryEntity
-import com.memowave.backend.entity.WordEntity
 import com.memowave.backend.service.CategoryService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -71,6 +70,26 @@ class CategoryController(private val categoryService: CategoryService) {
     ): ResponseEntity<CategoryEntity> {
         val savedCategory = categoryService.addCategory(category)
         return ResponseEntity.ok(savedCategory)
+    }
+
+    @PostMapping("/batch")
+    @Operation(summary = "Создать несколько категорий", description = "Добавляет несколько новых категорий в базу данных")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Категории успешно созданы"),
+            ApiResponse(responseCode = "400", description = "Некорректные данные")
+        ]
+    )
+    fun createCategoriesBatch(
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Список новых категорий",
+            required = true,
+            content = [Content(schema = Schema(implementation = Array<CategoryEntity>::class))]
+        )
+        @RequestBody categories: List<CategoryEntity>
+    ): ResponseEntity<List<CategoryEntity>> {
+        val savedCategories = categoryService.addCategoriesBatch(categories)
+        return ResponseEntity.ok(savedCategories)
     }
 
     @PutMapping("/{id}")

@@ -14,6 +14,8 @@ class CategoryService(private val categoryRepository: CategoryRepository) {
 
     fun addCategory(categoryEntity: CategoryEntity): CategoryEntity = categoryRepository.save(categoryEntity)
 
+    fun addCategoriesBatch(categories: List<CategoryEntity>): List<CategoryEntity> = categoryRepository.saveAll(categories)
+
     fun deleteCategory(id: UUID) = categoryRepository.deleteById(id)
 
     fun updateCategory(id: UUID, updatedCategoryEntity: CategoryEntity): CategoryEntity? {

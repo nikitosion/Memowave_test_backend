@@ -72,6 +72,26 @@ class WordController(private val wordService: WordService) {
         return ResponseEntity.ok(savedWord)
     }
 
+    @PostMapping("/batch")
+    @Operation(summary = "Создать несколько слов", description = "Добавляет несколько новых слов в базу данных")
+    @ApiResponses(
+        value = [
+            ApiResponse(responseCode = "200", description = "Слова успешно созданы"),
+            ApiResponse(responseCode = "400", description = "Некорректные данные")
+        ]
+    )
+    fun createWordsBatch(
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Список новых слов",
+            required = true,
+            content = [Content(schema = Schema(implementation = Array<WordEntity>::class))]
+        )
+        @RequestBody words: List<WordEntity>
+    ): ResponseEntity<List<WordEntity>> {
+        val savedWords = wordService.addWordsBatch(words)
+        return ResponseEntity.ok(savedWords)
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Обновить слово", description = "Обновляет существующее слово по его ID")
     @ApiResponses(

@@ -14,6 +14,8 @@ class WordService(private val wordRepository: WordRepository) {
 
     fun addWord(wordEntity: WordEntity): WordEntity = wordRepository.save(wordEntity)
 
+    fun addWordsBatch(words: List<WordEntity>): List<WordEntity> = wordRepository.saveAll(words)
+
     fun deleteWord(id: UUID) = wordRepository.deleteById(id)
 
     fun updateWord(id: UUID, updatedWordEntity: WordEntity): WordEntity? {
