@@ -23,8 +23,8 @@ class CategoryService(private val categoryRepository: CategoryRepository) {
             categoryRepository.save(
                 exisiting.copy(
                     name = updatedCategoryEntity.name,
-                    name_translation = updatedCategoryEntity.name_translation,
-                    icon_url = updatedCategoryEntity.icon_url,
+                    nameTranslation = updatedCategoryEntity.nameTranslation,
+                    iconName = updatedCategoryEntity.iconName,
                     updatedAt = System.currentTimeMillis()
                 )
             )

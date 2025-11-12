@@ -19,11 +19,13 @@ data class CategoryEntity(
     @Column()
     val name: String,
 
+    @JsonProperty("name_translation")
     @Column
-    val name_translation: String,
+    val nameTranslation: String,
 
+    @JsonProperty("icon_name")
     @Column
-    val icon_url: String,
+    val iconName: String,
 
     @JsonProperty("updated_at")
     @Column(name = "updated_at")
