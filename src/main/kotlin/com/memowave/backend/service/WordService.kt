@@ -23,6 +23,7 @@ class WordService(private val wordRepository: WordRepository) {
             wordRepository.save(
                 existing.copy(
                     word = updatedWordEntity.word,
+                    categoryId = updatedWordEntity.categoryId,
                     translation = updatedWordEntity.translation,
                     definition = updatedWordEntity.definition,
                     transcription = updatedWordEntity.transcription,
