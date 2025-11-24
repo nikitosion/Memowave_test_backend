@@ -12,6 +12,9 @@ class WordService(private val wordRepository: WordRepository) {
 
     fun getWordById(id: UUID): WordEntity? = wordRepository.findById(id).getOrNull()
 
+    fun getWordsByCategoryId(categoryId: UUID): List<WordEntity> =
+        wordRepository.findAll().filter { it.categoryId == categoryId }
+
     fun addWord(wordEntity: WordEntity): WordEntity = wordRepository.save(wordEntity)
 
     fun addWordsBatch(words: List<WordEntity>): List<WordEntity> = wordRepository.saveAll(words)

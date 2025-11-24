@@ -1,7 +1,9 @@
 package com.memowave.backend.controller
 
 import com.memowave.backend.entity.CategoryEntity
+import com.memowave.backend.entity.CategoryWithStats
 import com.memowave.backend.service.CategoryService
+import com.memowave.backend.service.WordService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.Content
@@ -25,12 +27,36 @@ import java.util.UUID
 @RequestMapping("/api/categories")
 @CrossOrigin("*")
 @Tag(name = "Category", description = "API для управления категориями")
-class CategoryController(private val categoryService: CategoryService) {
+class CategoryController(private val categoryService: CategoryService, private val wordService: WordService) {
+
+    private fun calculateStats(category: CategoryEntity): CategoryWithStats {
+        val wordsInCategory = wordService.getWordsByCategoryId(category.id!!)
+        val learnedWordsCount = wordsInCategory.count { it.srsQuality >= 5 }
+        // TODO: remake average accuracy calculation when accuracy field is added to WordEntity
+        val avgAccuracy = if (wordsInCategory.isNotEmpty()) {
+            (wordsInCategory.map { it.srsQuality }.average() / 5.0) * 100
+        } else {
+            0.0
+        }
+
+        return CategoryWithStats(
+            categoryEntity = category,
+            wordsCount = wordsInCategory.size,
+            wordsLearned = learnedWordsCount,
+            avgAccuracy = avgAccuracy
+        )
+    }
 
     @GetMapping
     @Operation(summary = "Получить все категории", description = "Возвращает список всех категорий из базы данных")
     @ApiResponse(responseCode = "200", description = "Успешно получены все слова")
-    fun getAllWords(): List<CategoryEntity> = categoryService.getAllCategories()
+    fun getAllWords(): List<CategoryWithStats>  {
+        val categories = categoryService.getAllCategories()
+        return categories.map { category ->
+            calculateStats(category)
+        }
+    }
+
 
     @GetMapping("/{id}")
     @Operation(
@@ -46,10 +72,15 @@ class CategoryController(private val categoryService: CategoryService) {
     fun getWordById(
         @Parameter(description = "UUID категории", required = true)
         @PathVariable id: UUID
-    ): ResponseEntity<CategoryEntity> {
+    ): ResponseEntity<CategoryWithStats> {
         val category = categoryService.getCategoryById(id)
-        return if (category != null) ResponseEntity.ok(category)
-        else ResponseEntity.notFound().build()
+        if (category != null) {
+            val categoryWithStats = calculateStats(category)
+            return ResponseEntity.ok(categoryWithStats)
+        }
+        else {
+            return ResponseEntity.notFound().build()
+        }
     }
 
     @PostMapping
