@@ -48,11 +48,11 @@ data class WordEntity(
 
     @JsonProperty("synonym_ids")
     @Column(name = "synonym_ids")
-    val synonymIds: String? = null,
+    val synonymIds: List<UUID>,
 
     @JsonProperty("antonym_ids")
     @Column(name = "antonym_ids")
-    val antonymIds: String? = null,
+    val antonymIds: List<UUID>,
 
     @JsonProperty("srs_quality")
     @Column(name = "srs_quality")
