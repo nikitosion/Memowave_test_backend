@@ -37,7 +37,7 @@ data class WordEntity(
     val pluralForm: String,
 
     @Column
-    val example: String,
+    val examples: List<String>,
 
     @JsonProperty("speech_part")
     @Column(name = "speech_part")
@@ -56,19 +56,19 @@ data class WordEntity(
 
     @JsonProperty("srs_quality")
     @Column(name = "srs_quality")
-    val srsQuality: Double,
+    val srsQuality: Double = 0.0,
 
     @JsonProperty("srs_repetition")
     @Column(name = "srs_repetition")
-    val srsRepetition: Int,
+    val srsRepetition: Int = 0,
 
     @JsonProperty("srs_prev_ease_factor")
     @Column(name = "srs_rev_ease_factor")
-    val srsPrevEaseFactor: Double,
+    val srsPrevEaseFactor: Double = 2.5,
 
     @JsonProperty("srs_prev_interval")
     @Column(name = "srs_prev_interval")
-    val srsPrevInterval: Int,
+    val srsPrevInterval: Int = 0,
 
     @JsonProperty("updated_at")
     @Column(name = "updated_at")

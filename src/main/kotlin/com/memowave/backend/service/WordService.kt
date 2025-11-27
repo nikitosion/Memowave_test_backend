@@ -31,7 +31,7 @@ class WordService(private val wordRepository: WordRepository) {
                     definition = updatedWordEntity.definition,
                     transcription = updatedWordEntity.transcription,
                     pluralForm = updatedWordEntity.pluralForm,
-                    example = updatedWordEntity.example,
+                    examples = updatedWordEntity.examples,
                     speechPart = updatedWordEntity.speechPart,
                     formality = updatedWordEntity.formality,
                     synonymIds = updatedWordEntity.synonymIds,
@@ -40,7 +40,7 @@ class WordService(private val wordRepository: WordRepository) {
                     srsRepetition = updatedWordEntity.srsRepetition,
                     srsPrevEaseFactor = updatedWordEntity.srsPrevEaseFactor,
                     srsPrevInterval = updatedWordEntity.srsPrevInterval,
-                    updatedAt = System.currentTimeMillis()
+                    updatedAt = updatedWordEntity.updatedAt
                 )
             )
         }.getOrNull()
